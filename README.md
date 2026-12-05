@@ -219,3 +219,7 @@ docs/                          thesis (PDF) and the figures of this page
 - MATLAB R2021a or newer
 - Image Processing Toolbox
 - Curve Fitting Toolbox
+
+## Authorship
+
+The algorithm, the measurements and the original MATLAB code were developed by me for my MSc thesis. Code cleanup, English translation and this README were prepared with the help of an AI assistant (Claude).
