@@ -1,8 +1,5 @@
-clear all
-clc
-close all
 %%
-im = imread('D:\MSc_diplomamunka\3P_hajlitas_szimulacio\scanned_szeletelt\3Phajlitas_01_t05mm_400dpi\3Phajlitas_01_t05mm_400dpi_06_of_08.png');
+im = imread(cfg.img_file);   % image set in the RUN_ script
 im = rgb2gray(im);
 
 figure(1)
@@ -16,15 +13,15 @@ immod=conv2(h,im);
 figure(2)
 imshow(immod)
 title('Laplacian of Gaussian filtered image')
-%% Kuszobertek valasztas
-BW=imbinarize(immod,0.80); % 3_drotkotel
+%% Threshold selection
+BW=imbinarize(immod,cfg.threshold); % threshold set in the RUN_ script
 BW = BW(9:end-8, 9:end-8);
 
 figure(3)
 imshow(BW)
 title('Binarized image')
 hold on
-%% Kép középpont
+%% Ray origin (image center point)
 [rows, cols] = size(BW);
 % 
 cx = 50*cols/100;
@@ -37,30 +34,30 @@ hold on
 plot(cx,cy,'rx')
 title('Ray origin')
 
-% Szögek (0–360°)
-theta = linspace(pi/2, 2*pi+pi/2, 40000) ; % 0.5° felbontás
+% Ray angles (0-360 deg)
+theta = linspace(pi/2, 2*pi+pi/2, 40000) ; % angular resolution
 theta = -theta;
 
 sarokpontok=[0,0; cols,0 ; 0,rows ; cols,rows];
 kozeppont=[cx, cy];
 kulonbsegek=sarokpontok-kozeppont;
 kulonbsegek=sqrt((kulonbsegek(:,1)).^2 + (kulonbsegek(:,2)).^2);
-rmax = max(kulonbsegek); % maximális sugár
+rmax = max(kulonbsegek); % maximum ray length
 
-centers = []; % ide gyűjtjük a középvonal pontjait
+centers = []; % centerline points are collected here
 tstart=-10e5;
 tend=0;
 for t = theta
-    % Egy sugár mentén pontok
+    % Points along one ray
     x = cx + (0:rmax).*cos(t);
     y = cy + (0:rmax).*sin(t);
 
-    % Maradjon a kép határain belül
+    % Keep points inside the image
     valid = x >= 1 & x <= cols & y >= 1 & y <= rows;
     x = x(valid);
     y = y(valid);
 
-    % Pixelértékek (bilinear nélkül, csak integer)
+    % Pixel values (nearest pixel, no bilinear interpolation)
     idx = sub2ind(size(BW), round(y), round(x));
     vals = BW(idx);
 
@@ -68,11 +65,11 @@ for t = theta
         if tstart<t 
             tstart=t; 
         end
-        % Fehér pixelek helyei (távolság az origótól)
+        % Positions of white pixels (distance from the origin)
         r_vals = find(vals);
-        % Súlypont (átlag távolság)
+        % Centroid (mean distance)
         r_mean = mean(r_vals);
-        % Középpont koordinátája
+        % Coordinates of the center point
         x_mean = cx + r_mean * cos(t);
         y_mean = cy + r_mean * sin(t);
         centers = [centers; x_mean, y_mean];
@@ -80,7 +77,7 @@ for t = theta
     end
 end
 
-% Eredmény kirajzolása
+% Plot the result
 figure(5)
 plot(centers(:,1), centers(:,2), 'r.', 'MarkerSize', 8);
 title('Centerline - raw (40 000 rays)')
@@ -91,36 +88,39 @@ xlabel('x [px]')
 ylabel('y [px]')
 legend('Centerline')
 
-%% 1001 elemre bontás, újra futtatás
+%% Resample to 1001 points (second pass)
 theta = linspace(tstart, tend, 1001); 
-centers = []; % ide gyűjtjük a középvonal pontjait
-for t = theta
-    % Egy sugár mentén pontok
+centers = NaN(numel(theta), 2); % centerline points (NaN where a ray finds no white pixel)
+for k = 1:numel(theta)
+    t = theta(k);
+    % Points along one ray
     x = cx + (0:rmax).*cos(t);
     y = cy + (0:rmax).*sin(t);
 
-    % Maradjon a kép határain belül
+    % Keep points inside the image
     valid = x >= 1 & x <= cols & y >= 1 & y <= rows;
     x = x(valid);
     y = y(valid);
 
-    % Pixelértékek (bilinear nélkül, csak integer)
+    % Pixel values (nearest pixel, no bilinear interpolation)
     idx = sub2ind(size(BW), round(y), round(x));
     vals = BW(idx);
 
     if any(vals)
-        % Fehér pixelek helyei (távolság az origótól)
+        % Positions of white pixels (distance from the origin)
         r_vals = find(vals);
-        % Súlypont (átlag távolság)
+        % Centroid (mean distance)
         r_mean = mean(r_vals);
-        % Középpont koordinátája
+        % Coordinates of the center point
         x_mean = cx + r_mean * cos(t);
         y_mean = cy + r_mean * sin(t);
-        centers = [centers; x_mean, y_mean];
+        centers(k,:) = [x_mean, y_mean];
     end
 end
+% fill missing points by interpolating from neighbours -> always 1001 points
+centers = fillmissing(centers, 'linear', 'EndValues', 'nearest');
 
-% Eredmény kirajzolása
+% Plot the result
 figure(6)
 plot(centers(:,1), centers(:,2), 'r.', 'MarkerSize', 8);
 % axis equal
@@ -135,4 +135,4 @@ line([cx cx],[cy-30 cy+30],'Color','r','LineWidth',2)
 line([cx-30 cx+30],[cy cy],'Color','r','LineWidth',2)
 title('Centerline overlay')
 
-clearvars -except centers
+clearvars -except centers cfg
