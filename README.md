@@ -124,13 +124,13 @@ its own weight $p_0 = mg/l$. The bending moment in every measured point $j$ is
 computed from the left and from the right side of the maximum curvature
 ($j_{max}$):
 
-$$
+```math
 M_j =
 \begin{cases}
-\displaystyle\sum_{i=2}^{j} p_0 (s_i - s_{i-1})\left(x_j - \frac{x_i + x_{i-1}}{2}\right) + x_j F_1, & j \le j_{max} \\[2ex]
+\displaystyle\sum_{i=2}^{j} p_0 (s_i - s_{i-1})\left(x_j - \frac{x_i + x_{i-1}}{2}\right) + x_j F_1, & j \le j_{max} \\[3ex]
 \displaystyle\sum_{i=j}^{n-1} p_0 (s_{i+1} - s_i)\left(\frac{x_i + x_{i+1}}{2} - x_j\right) + (x_n - x_j) F_2, & j > j_{max}
 \end{cases}
-$$
+```
 
 The two support forces $F_1$ and $F_2$ are not equal, because the point of
 maximum curvature is not exactly in the middle. They were calculated from the
