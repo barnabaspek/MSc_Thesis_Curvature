@@ -8,14 +8,16 @@ beam or wire rope from a single photograph or scan**: it extracts the
 centerline of the beam from the image, then estimates the curvature along it.
 
 The method was validated
-- **virtually** – with Monte Carlo simulations on test curves with known curvature, and
-- **with real measurements** – on scanned and photographed specimens with known curvature or known stiffness.
-
-Finally it was applied to two real experiments:
-- the **hysteresis of a wire rope** during loading and unloading, and
-- a **composite plate loaded with hanging masses**, from which the bending
-  stiffness was determined – within 4.4 % of the value from a standard
-  3-point bending test.
+- **virtually** – with Monte Carlo simulations on test curves with known curvature,
+- **on scanned curves** – generated 3-point bending curves with known curvature
+  were printed, scanned and measured, and
+- **with real measurements on photographed specimens** – here the curvature
+  itself is not known, but the measured behaviour can be checked against the
+  mechanics:
+  - the **hysteresis of a wire rope** during loading and unloading, and
+  - a **composite plate loaded with hanging masses**, from which the bending
+    stiffness was determined – within 4.4 % of the value from a standard
+    3-point bending test.
 
 📄 **Want to read more? The full thesis (in Hungarian, with an English summary
 on p. 69) is here: [docs/MSc_thesis_Barnabas_Pek.pdf](docs/MSc_thesis_Barnabas_Pek.pdf)**
